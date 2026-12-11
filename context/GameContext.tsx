@@ -12,13 +12,14 @@ import {
   GameSettings,
   Quest,
   Dungeon,
+  DungeonType,
   Raid,
   Trial,
   Tower,
   WorldBoss,
   Party,
   Guild
-} from './gameTypes';
+} from '../types/gameTypes';
 
 interface GameContextType {
   // Player data
