@@ -41,7 +41,7 @@ export function runBossTurn(state:CombatState,bossId:string,phase:BossPhaseDefin
   const empoweredAction={...phase.action,power:Math.floor(phase.action.power*phase.damageMultiplier)};
   const prepared={...state,log:[...state.log,phase.telegraph]};
   const resolved=resolveAction(prepared,bossId,empoweredAction,[target.id],seed);
-  return {...resolved,units:resolved.units.map(u=>u.id===bossId?{...u,defense:u.defense+phase.defenseBonus}:u)};
+  return resolved;
 }
 export function createBossPhases(baseDamage:number):BossPhaseDefinition[]{
   return [
