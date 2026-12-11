@@ -19,7 +19,7 @@ export default function CombatEncounterScreen(){
  const [rewardClaimed,setRewardClaimed]=useState(false);
  const phase=useMemo(()=>{if(!battle)return null;const boss=battle.units.find(u=>u.id===BOSS_ID);return boss?getBossPhase(boss,BOSS_PHASES):null;},[battle]);
  if(!player)return <View style={styles.container}><Text style={styles.title}>Create a character first</Text><Text style={styles.copy}>Your character is required before entering combat.</Text></View>;
- const start=()=>{setBattle(createCombat('stormveil-encounter',[makePlayer(player),makeBoss()]));setRewardClaimed(false);};
+ const start=()=>{const recovered={...player,resources:{...player.resources,health:player.resources.health>0?player.resources.health:player.resources.maxHealth,stamina:player.resources.maxStamina}};updatePlayerResources({health:recovered.resources.health,stamina:recovered.resources.stamina});setBattle(createCombat('stormveil-encounter',[makePlayer(recovered),makeBoss()]));setRewardClaimed(false);};
  const takeTurn=(action:CombatAction)=>{
   if(!battle)return;
   const current=battle.units.find(u=>u.id===player.id);
@@ -32,7 +32,7 @@ export default function CombatEncounterScreen(){
   setBattle(next);
   const hero=next.units.find(u=>u.id===player.id);
   if(hero)updatePlayerResources({health:hero.hp,stamina:hero.stamina});
-  if(next.status==='victory'&&!rewardClaimed){
+  if(next.status==='defeat'){\n   updatePlayerResources({health:player.resources.maxHealth,stamina:player.resources.maxStamina});\n   setGameMessage('You were defeated. You have been returned to the Site of Grace.');\n  }\n  if(next.status==='victory'&&!rewardClaimed){
    updatePlayerResources({health:hero?.hp??player.resources.health,stamina:hero?.stamina??player.resources.stamina,runes:player.resources.runes+2500});
    updatePlayerProgress({experience:player.progress.experience+1200,defeatedBosses:[...player.progress.defeatedBosses,BOSS_ID]});
    setRewardClaimed(true);setGameMessage('Stormveil Warden defeated. 2,500 runes and 1,200 XP earned.');
