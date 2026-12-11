@@ -35,7 +35,7 @@ export function resolveAction(state:CombatState,actorId:string,action:CombatActi
   });
  }
  const livingTeams=[...new Set(units.filter(u=>u.alive).map(u=>u.team))];
- const status=livingTeams.length<=1?(livingTeams.includes(source.team)?'victory':'defeat'):'active';
+ const playerTeam=state.units[0]?.team;\n const status=livingTeams.length<=1?(livingTeams.includes(playerTeam)?'victory':'defeat'):'active';
  const next=units.filter(u=>u.alive).sort((a,b)=>b.speed-a.speed||a.id.localeCompare(b.id));
  const currentIndex=next.findIndex(u=>u.id===actorId);
  const nextUnit=next[(currentIndex+1+next.length)%Math.max(1,next.length)];
@@ -45,5 +45,5 @@ export function resolveAction(state:CombatState,actorId:string,action:CombatActi
 export function tickCombatStatuses(state:CombatState):CombatState {
  const log=[...state.log];
  const units=state.units.map(u=>{let hp=u.hp;const statuses=(u.statuses||[]).flatMap(s=>{if(s.type==='bleed'||s.type==='poison'||s.type==='burn'||s.type==='rot'){hp=Math.max(0,hp-s.potency);log.push(u.name+' suffers '+s.type+' for '+s.potency+'.');}if(s.turns<=1)return [];return [{...s,turns:s.turns-1}];});return {...u,hp,alive:hp>0,statuses};});
- return {...state,units,log,status:units.some(u=>u.alive&&u.team!==units[0]?.team)?'active':'victory'};
+ const playerTeam=state.units[0]?.team;\n const livingTeams=[...new Set(units.filter(u=>u.alive).map(u=>u.team))];\n const status:CombatState['status']=livingTeams.length>1?'active':livingTeams.includes(playerTeam)?'victory':'defeat';\n return {...state,units,log,status};
 }
