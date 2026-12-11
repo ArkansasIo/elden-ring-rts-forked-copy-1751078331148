@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { 
   PlayerCharacter, 
   CharacterClass, 
@@ -937,27 +938,74 @@ export const GameProvider = ({ children }: GameProviderProps) => {
   };
   
   // Save & Load
-  const saveGame = (autoSave = false) => {
-    if (!player) return;
-    
-    // In a real game, this would involve API calls or local storage
-    setGameMessage(autoSave ? 'Game auto-saved.' : 'Game saved.');
+  const saveGame = async (autoSave = false) => {
+    if (!player) {
+      setGameMessage('Create a character before saving.');
+      return;
+    }
+    try {
+      const saveId = `${player.id}-${Date.now()}`;
+      const snapshot = {
+        version: 1,
+        saveId,
+        savedAt: new Date().toISOString(),
+        player,
+        activeQuests,
+        party,
+        guild,
+        activeRegion,
+        difficulty,
+        settings,
+      };
+      await AsyncStorage.setItem(`elden-rts:context-save:${saveId}`, JSON.stringify(snapshot));
+      const rawIndex = await AsyncStorage.getItem('elden-rts:context-save-index');
+      const index: { id: string; savedAt: string; characterName: string; level: number }[] = rawIndex ? JSON.parse(rawIndex) : [];
+      index.unshift({ id: saveId, savedAt: snapshot.savedAt, characterName: player.name, level: player.progress.level });
+      await AsyncStorage.setItem('elden-rts:context-save-index', JSON.stringify(index.slice(0, 20)));
+      setGameMessage(autoSave ? 'Game auto-saved.' : 'Game saved.');
+    } catch (error) {
+      setGameMessage('Save failed. Check available device storage and try again.');
+    }
   };
-  
-  const loadGame = (saveId: string) => {
-    // In a real game, this would involve API calls or local storage
+
+  const loadGame = async (saveId: string) => {
     setIsLoading(true);
-    
-    // Simulate loading
-    setTimeout(() => {
+    try {
+      const raw = await AsyncStorage.getItem(`elden-rts:context-save:${saveId}`);
+      if (!raw) {
+        setGameMessage('Save not found on this device.');
+        return;
+      }
+      const snapshot = JSON.parse(raw);
+      if (snapshot.version !== 1 || !snapshot.player?.id) {
+        setGameMessage('This save is invalid or uses an unsupported version.');
+        return;
+      }
+      setPlayer(snapshot.player);
+      setActiveQuests(snapshot.activeQuests || []);
+      setParty(snapshot.party || null);
+      setGuild(snapshot.guild || null);
+      setActiveRegion(snapshot.activeRegion || WorldRegion.LIMGRAVE);
+      setDifficulty(snapshot.difficulty || DifficultyMode.NORMAL);
+      setSettings(snapshot.settings || settings);
+      setGameMessage(`Loaded ${snapshot.player.name}.`);
+    } catch (error) {
+      setGameMessage('Unable to load this save. The data may be damaged.');
+    } finally {
       setIsLoading(false);
-      setGameMessage('Game loaded.');
-    }, 1000);
+    }
   };
-  
-  const deleteSave = (saveId: string) => {
-    // In a real game, this would involve API calls or local storage
-    setGameMessage('Save deleted.');
+
+  const deleteSave = async (saveId: string) => {
+    try {
+      await AsyncStorage.removeItem(`elden-rts:context-save:${saveId}`);
+      const rawIndex = await AsyncStorage.getItem('elden-rts:context-save-index');
+      const index: { id: string }[] = rawIndex ? JSON.parse(rawIndex) : [];
+      await AsyncStorage.setItem('elden-rts:context-save-index', JSON.stringify(index.filter(save => save.id !== saveId)));
+      setGameMessage('Save deleted.');
+    } catch (error) {
+      setGameMessage('Unable to delete this save.');
+    }
   };
   
   const value = {
