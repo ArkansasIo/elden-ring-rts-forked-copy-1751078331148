@@ -35,7 +35,7 @@ export function resolveAction(state:CombatState,actorId:string,action:CombatActi
   });
  }
  const livingTeams=[...new Set(units.filter(u=>u.alive).map(u=>u.team))];
- const status=livingTeams.length<=1?'victory':'active';
+ const status=livingTeams.length<=1?(livingTeams.includes(source.team)?'victory':'defeat'):'active';
  const next=units.filter(u=>u.alive).sort((a,b)=>b.speed-a.speed||a.id.localeCompare(b.id));
  const currentIndex=next.findIndex(u=>u.id===actorId);
  const nextUnit=next[(currentIndex+1+next.length)%Math.max(1,next.length)];
