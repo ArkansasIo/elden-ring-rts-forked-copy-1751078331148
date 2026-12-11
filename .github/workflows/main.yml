@@ -2,7 +2,8 @@ name: Deploy Expo web app to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -10,35 +11,51 @@ permissions:
   pages: write
   id-token: write
 
+# Do not cancel an active deployment when another commit is pushed.
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
       - name: Install dependencies
-        run: npm install --legacy-peer-deps
+        run: npm install --legacy-peer-deps --no-audit --no-fund
 
-      - name: Export Expo web app
-        run: npm run build:web
+      - name: Validate Expo configuration
+        run: npx expo config --type public
 
-      - name: Add GitHub Pages SPA fallback
+      - name: Export web application
+        run: npx expo export --platform web --clear
+
+      - name: Verify export and add GitHub Pages fallback
+        shell: bash
         run: |
+          set -euo pipefail
+          if [ ! -s dist/index.html ]; then
+            echo "Expo export did not produce dist/index.html"
+            find dist -maxdepth 2 -type f -print || true
+            exit 1
+          fi
           cp dist/index.html dist/404.html
           touch dist/.nojekyll
+          test -s dist/404.html
+          echo "GitHub Pages artifact prepared:"
+          du -sh dist
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
