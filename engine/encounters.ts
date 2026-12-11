@@ -16,7 +16,7 @@ export interface EncounterDefinition {
 }
 export function getBossPhase(boss: Combatant, phases: BossPhaseDefinition[]): BossPhaseDefinition {
   const ratio = boss.maxHp > 0 ? boss.hp / boss.maxHp : 0;
-  return [...phases].sort((a,b)=>b.healthThreshold-a.healthThreshold).find(p=>ratio<=p.healthThreshold) || phases[0];
+  return [...phases].sort((a,b)=>a.healthThreshold-b.healthThreshold).find(p=>ratio<=p.healthThreshold) || phases[phases.length-1];
 }
 export function runEnemyTurn(state: CombatState, enemyId: string, seed = state.round * 131): CombatState {
   const enemy=state.units.find(u=>u.id===enemyId);
@@ -38,9 +38,10 @@ export function runBossTurn(state:CombatState,bossId:string,phase:BossPhaseDefin
   const targets=state.units.filter(u=>u.alive&&u.team!==boss.team);
   if(!targets.length)return {...state,status:'victory'};
   const target=[...targets].sort((a,b)=>(a.hp/a.maxHp)-(b.hp/b.maxHp))[0];
-  const empowered={...boss,attack:Math.max(1,Math.floor(boss.attack*phase.damageMultiplier)),defense:boss.defense+phase.defenseBonus};
-  const prepared={...state,units:state.units.map(u=>u.id===bossId?empowered:u),log:[...state.log,phase.telegraph]};
-  return resolveAction(prepared,bossId,phase.action,[target.id],seed);
+  const empoweredAction={...phase.action,power:Math.floor(phase.action.power*phase.damageMultiplier)};
+  const prepared={...state,log:[...state.log,phase.telegraph]};
+  const resolved=resolveAction(prepared,bossId,empoweredAction,[target.id],seed);
+  return {...resolved,units:resolved.units.map(u=>u.id===bossId?{...u,defense:u.defense+phase.defenseBonus}:u)};
 }
 export function createBossPhases(baseDamage:number):BossPhaseDefinition[]{
   return [
