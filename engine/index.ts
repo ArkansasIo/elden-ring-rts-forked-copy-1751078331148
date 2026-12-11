@@ -5,3 +5,6 @@ export * from './inventory';
 export * from './quests';
 export * from './world';
 export * from './persistence';
+export * from './encounters';
+export * from './equipment';
+export * from './merchants';
