@@ -1,0 +1,7 @@
+export interface WorldNode {id:string;name:string;region:string;level:number;connections:string[];kind:'site_of_grace'|'settlement'|'dungeon'|'boss'|'landmark';discovered:boolean;fastTravel:boolean;}
+export interface WorldState {nodes:WorldNode[];currentNodeId:string;unlockedFastTravel:string[];worldFlags:Record<string,boolean>;}
+export function discoverNode(world:WorldState,nodeId:string):WorldState{return {...world,nodes:world.nodes.map(n=>n.id===nodeId?{...n,discovered:true}:n)};}
+export function travelTo(world:WorldState,nodeId:string,playerLevel:number):WorldState|null{const current=world.nodes.find(n=>n.id===world.currentNodeId),target=world.nodes.find(n=>n.id===nodeId);if(!current||!target||!target.discovered||target.level>playerLevel||!current.connections.includes(nodeId))return null;return {...world,currentNodeId:nodeId};}
+export function unlockFastTravel(world:WorldState,nodeId:string):WorldState{const node=world.nodes.find(n=>n.id===nodeId);if(!node||!node.fastTravel||!node.discovered)return world;return {...world,unlockedFastTravel:[...new Set([...world.unlockedFastTravel,nodeId])]};}
+export function fastTravel(world:WorldState,nodeId:string):WorldState|null{return world.unlockedFastTravel.includes(nodeId)?{...world,currentNodeId:nodeId}:null;}
+export function setWorldFlag(world:WorldState,key:string,value=true):WorldState{return {...world,worldFlags:{...world.worldFlags,[key]:value}};}
