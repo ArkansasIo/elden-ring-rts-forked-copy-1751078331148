@@ -1,5 +1,6 @@
 export * from './types';
 export * from './combat';
+export * from './rts';
 export * from './progression';
 export * from './inventory';
 export * from './quests';
