@@ -73,7 +73,8 @@ const MAIN_MENUS = [
     title: 'COMBAT',
     icon: 'flame',
     submenus: [
-      { id: 'CombatBattles', title: 'Active Battles', icon: 'skull', level: 1 },\n      { id: 'CombatEncounter', title: 'Boss Encounter', icon: 'flame', level: 1 },
+      { id: 'CombatBattles', title: 'Active Battles', icon: 'skull', level: 1 },
+      { id: 'CombatEncounter', title: 'Boss Encounter', icon: 'flame', level: 1 },
       { id: 'CombatTactics', title: 'Battle Tactics', icon: 'options', level: 5 },
       { id: 'CombatFormations', title: 'Unit Formations', icon: 'grid', level: 10 },
       { id: 'CombatCommands', title: 'Command Center', icon: 'flag', level: 15 },
