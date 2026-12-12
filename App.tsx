@@ -28,7 +28,8 @@ import WorldBosses from "./screens/WorldBosses"
 import WorldEvents from "./screens/WorldEvents"
 import WorldWeather from "./screens/WorldWeather"
 import WorldFactions from "./screens/WorldFactions"
-import CombatArena from "./screens/CombatArena"\nimport CombatEncounter from "./screens/CombatEncounter"
+import CombatArena from "./screens/CombatArena"
+import CombatEncounter from "./screens/CombatEncounter"
 import CombatMultiplayer from "./screens/CombatMultiplayer"
 import CombatBattles from "./screens/CombatBattles"
 import CombatTactics from "./screens/CombatTactics"
@@ -76,7 +77,8 @@ export type RootStackParamList = {
   WorldFactions: undefined;
 
   // Combat screens
-  CombatArena: undefined;\n  CombatEncounter: undefined;
+  CombatArena: undefined;
+  CombatEncounter: undefined;
   CombatMultiplayer: undefined;
   CombatBattles: undefined;
   CombatTactics: undefined;
@@ -136,7 +138,8 @@ function RootStack() {
       <Stack.Screen name="WorldFactions" component={WorldFactions} />
 
       {/* Combat screens */}
-      <Stack.Screen name="CombatArena" component={CombatArena} />\n      <Stack.Screen name="CombatEncounter" component={CombatEncounter} />
+      <Stack.Screen name="CombatArena" component={CombatArena} />
+      <Stack.Screen name="CombatEncounter" component={CombatEncounter} />
       <Stack.Screen name="CombatMultiplayer" component={CombatMultiplayer} />
       <Stack.Screen name="CombatBattles" component={CombatBattles} />
       <Stack.Screen name="CombatTactics" component={CombatTactics} />
